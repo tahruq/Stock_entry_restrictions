@@ -7,12 +7,18 @@ from unittest.mock import patch
 mock = SimpleNamespace(get_roles=lambda user: roles, db=SimpleNamespace(escape=repr))
 with patch.dict(sys.modules, frappe=mock):
     policy = runpy.run_path("stock_entry_restrictions/access.py")
+DEFAULTS = {
+    "Repack": ("Repack Maker", "Repack Approver"),
+    "Material Transfer": ("Material Transfer Maker", "Material Transfer Approver"),
+}
+
+
 rows = [SimpleNamespace(stock_entry_type=k, maker_role=m, approver_role=a)
-        for k, (m, a) in policy["DEFAULTS"].items()]
+        for k, (m, a) in DEFAULTS.items()]
 mock.get_all = lambda *args, **kwargs: rows
 for mask in range(16):
-    roles = [r for i, r in enumerate(sum(policy["DEFAULTS"].values(), ())) if mask & (1 << i)]
-    for i, kind in enumerate([*policy["DEFAULTS"], "Material Issue"]):
+    roles = [r for i, r in enumerate(sum(DEFAULTS.values(), ())) if mask & (1 << i)]
+    for i, kind in enumerate([*DEFAULTS, "Material Issue"]):
         doc = SimpleNamespace(is_new=lambda: False, stock_entry_type=kind)
         for action, bits in [("read", 3), ("submit", 2)]:
             assert policy["check"](doc, action, "test") == bool(mask & (bits << (2*i)))
@@ -46,6 +52,8 @@ with patch.dict(sys.modules, {"frappe": mock, "frappe.model.document": SimpleNam
     controller = runpy.run_path("stock_entry_restrictions/stock_entry_restrictions/doctype/stock_entry_access_settings/stock_entry_access_settings.py")
 settings = controller["StockEntryAccessSettings"]()
 row = SimpleNamespace(idx=1, stock_entry_type="Repack", maker_role="Operator", approver_role="Lead")
+settings.known_types = None
+settings.get_doc_before_save = lambda: None
 settings.rules = [row]
 settings.validate()
 assert settings.initialized == 1
@@ -62,24 +70,49 @@ print("Settings validation passed")
 from types import ModuleType
 
 module = ModuleType("stock_entry_restrictions.access")
-module.DEFAULTS = policy["DEFAULTS"]
 perms = SimpleNamespace(add_permission=None, update_permission_property=None)
 with patch.dict(sys.modules, {"frappe": mock, "frappe.permissions": perms,
                              "stock_entry_restrictions.access": module}):
     setup = runpy.run_module("stock_entry_restrictions.setup")
-settings.rules = []
-settings.initialized = 0
+created = {"Material Receipt Maker"}
+types = ["Material Receipt", "Repack", "Material Transfer"]
+
+
+def insert_role(data):
+    name = data["role_name"]
+    assert name not in created and len(name) <= 140
+    created.add(name)
+    return SimpleNamespace(name=name)
+
+
+mock.get_doc = lambda data: SimpleNamespace(insert=lambda: insert_role(data))
+mock.db.exists = lambda dt, key: (key["name"] if isinstance(key, dict) else key) in created
+mock.get_all = lambda *args, **kwargs: types
+mock.get_single = lambda name: settings
 settings.append = lambda field, data: settings.rules.append(SimpleNamespace(**data))
 settings.save = lambda **kwargs: settings.validate()
-mock.get_single = lambda name: settings
+settings.known_types = None
+settings.rules = []
 install = setup["install"]
 install.__globals__["provision"] = lambda rows: None
 install()
-assert len(settings.rules) == 2
+assert len(settings.rules) == 3 and len(created) == 7
+assert settings.rules[0].maker_role != "Material Receipt Maker"
+assert settings.rules[-1].approver_role == "Repack Approver"
 settings.rules.pop()
+settings.rules[0].maker_role = "Material Receipt Maker"
 install()
-assert len(settings.rules) == 1
+assert len(settings.rules) == 2 and len(created) == 7
+assert settings.rules[0].maker_role == "Material Receipt Maker"
+types.extend(["Manufacture", "X" * 140])
+setup["sync_new_types"]()
+assert len(settings.rules) == 4 and len(created) == 11
 settings.rules.clear()
 install()
 assert settings.rules == []
-print("Initial seeding and repeated migration checks passed")
+settings.known_types = None
+settings.rules = [row]
+created.update(["Operator", "Lead"])
+install()
+assert len(settings.rules) == 5 and settings.rules[0] is row
+print("Provisioning, collisions, custom rows, new types and repeated migration checks passed")

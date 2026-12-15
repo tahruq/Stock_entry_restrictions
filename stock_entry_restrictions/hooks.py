@@ -5,7 +5,6 @@ app_description = "Type-based Stock Entry permissions"
 app_email = "143694812+tahruq@users.noreply.github.com"
 required_apps = ["erpnext"]
 
-before_install = "stock_entry_restrictions.setup.roles"
 after_install = "stock_entry_restrictions.setup.install"
 permission_query_conditions = {
     "Stock Entry": "stock_entry_restrictions.access.entries",
@@ -17,3 +16,7 @@ doc_events = {"Stock Entry": {
     "before_submit": "stock_entry_restrictions.access.validate",
 }}
 after_migrate = "stock_entry_restrictions.setup.install"
+
+scheduler_events = {
+    "cron": {"*/5 * * * *": ["stock_entry_restrictions.setup.sync_new_types"]}
+}

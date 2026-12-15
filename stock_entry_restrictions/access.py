@@ -1,10 +1,5 @@
 import frappe
 
-DEFAULTS = {
-    "Repack": ("Repack Maker", "Repack Approver"),
-    "Material Transfer": ("Material Transfer Maker", "Material Transfer Approver"),
-}
-
 
 def rules():
     rows = frappe.get_all("Stock Entry Access Rule",

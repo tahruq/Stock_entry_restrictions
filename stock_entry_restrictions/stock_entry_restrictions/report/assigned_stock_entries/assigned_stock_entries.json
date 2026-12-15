@@ -10,16 +10,7 @@
   "prepared_report": 0,
   "roles": [
     {
-      "role": "Repack Maker"
-    },
-    {
-      "role": "Repack Approver"
-    },
-    {
-      "role": "Material Transfer Maker"
-    },
-    {
-      "role": "Material Transfer Approver"
+      "role": "System Manager"
     }
   ]
 }

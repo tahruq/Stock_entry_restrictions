@@ -1,3 +1,4 @@
+import json
 import frappe
 from frappe.model.document import Document
 from stock_entry_restrictions.setup import provision
@@ -19,6 +20,12 @@ class StockEntryAccessSettings(Document):
                     "Role", {"name": role, "disabled": 0, "desk_access": 1}
                 ):
                     frappe.throw(f"Row {row.idx}: choose an enabled Desk role.")
+        previous = self.get_doc_before_save()
+        known = set(json.loads(self.known_types or "[]"))
+        if previous:
+            known.update(json.loads(previous.known_types or "[]"))
+            known.update(row.stock_entry_type for row in previous.rules)
+        self.known_types = json.dumps(sorted(known | seen))
         self.initialized = 1
 
     def on_update(self):

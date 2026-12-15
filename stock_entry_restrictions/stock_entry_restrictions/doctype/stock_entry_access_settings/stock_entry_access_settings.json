@@ -1,0 +1,42 @@
+{
+  "doctype": "DocType",
+  "name": "Stock Entry Access Settings",
+  "module": "Stock Entry Restrictions",
+  "engine": "InnoDB",
+  "field_order": [
+    "instructions",
+    "rules",
+    "initialized"
+  ],
+  "fields": [
+    {
+      "fieldname": "instructions",
+      "fieldtype": "HTML",
+      "options": "<p>Assign one pair of roles per Stock Entry Type. Makers can create and edit drafts. Approvers can also submit. Unlisted types are denied for everyone except Administrator.</p><p>Saving grants the selected roles base Stock Entry permissions for all their members. Review role membership first. Removing a row stops type access but leaves base permissions in Role Permission Manager.</p>"
+    },
+    {
+      "fieldname": "rules",
+      "label": "Access by Stock Entry Type",
+      "fieldtype": "Table",
+      "options": "Stock Entry Access Rule"
+    },
+    {
+      "fieldname": "initialized",
+      "fieldtype": "Check",
+      "label": "Initialized",
+      "hidden": 1,
+      "read_only": 1,
+      "default": "0"
+    }
+  ],
+  "issingle": 1,
+  "track_changes": 1,
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ]
+}

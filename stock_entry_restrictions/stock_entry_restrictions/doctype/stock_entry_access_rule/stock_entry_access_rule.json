@@ -1,0 +1,43 @@
+{
+  "doctype": "DocType",
+  "name": "Stock Entry Access Rule",
+  "module": "Stock Entry Restrictions",
+  "engine": "InnoDB",
+  "field_order": [
+    "stock_entry_type",
+    "maker_role",
+    "approver_role"
+  ],
+  "fields": [
+    {
+      "fieldname": "stock_entry_type",
+      "label": "Stock Entry Type",
+      "options": "Stock Entry Type",
+      "columns": 4,
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "maker_role",
+      "label": "Maker Role",
+      "options": "Role",
+      "columns": 3,
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "approver_role",
+      "label": "Approver Role",
+      "options": "Role",
+      "columns": 3,
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "reqd": 1
+    }
+  ],
+  "istable": 1,
+  "editable_grid": 1,
+  "permissions": []
+}

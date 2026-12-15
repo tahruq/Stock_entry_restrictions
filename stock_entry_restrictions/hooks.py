@@ -16,3 +16,4 @@ doc_events = {"Stock Entry": {
     "validate": "stock_entry_restrictions.access.validate",
     "before_submit": "stock_entry_restrictions.access.validate",
 }}
+after_migrate = "stock_entry_restrictions.setup.install"

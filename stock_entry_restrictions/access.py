@@ -1,14 +1,22 @@
 import frappe
 
-RULES = {
+DEFAULTS = {
     "Repack": ("Repack Maker", "Repack Approver"),
     "Material Transfer": ("Material Transfer Maker", "Material Transfer Approver"),
 }
 
 
+def rules():
+    rows = frappe.get_all("Stock Entry Access Rule",
+        filters={"parent": "Stock Entry Access Settings",
+                 "parenttype": "Stock Entry Access Settings", "parentfield": "rules"},
+        fields=["stock_entry_type", "maker_role", "approver_role"])
+    return {row.stock_entry_type: (row.maker_role, row.approver_role) for row in rows}
+
+
 def allowed(user, submit=False):
     roles = set(frappe.get_roles(user))
-    return [kind for kind, (maker, approver) in RULES.items()
+    return [kind for kind, (maker, approver) in rules().items()
             if approver in roles or (not submit and maker in roles)]
 
 

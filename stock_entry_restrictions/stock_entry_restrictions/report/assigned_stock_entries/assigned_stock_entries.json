@@ -1,0 +1,25 @@
+{
+  "doctype": "Report",
+  "name": "Assigned Stock Entries",
+  "report_name": "Assigned Stock Entries",
+  "module": "Stock Entry Restrictions",
+  "ref_doctype": "Stock Entry",
+  "is_standard": "Yes",
+  "report_type": "Script Report",
+  "disabled": 0,
+  "prepared_report": 0,
+  "roles": [
+    {
+      "role": "Repack Maker"
+    },
+    {
+      "role": "Repack Approver"
+    },
+    {
+      "role": "Material Transfer Maker"
+    },
+    {
+      "role": "Material Transfer Approver"
+    }
+  ]
+}
